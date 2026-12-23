@@ -4,8 +4,42 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-gabarito);
+}
+
+/* Paleta de la tienda: los grises "stone" llevan un tinte azul noche.
+   Cambia estos valores y cambia toda la tienda (también el admin). */
+@theme {
+  --color-stone-50: #f3f3fb;
+  --color-stone-100: #e8e8f5;
+  --color-stone-200: #d6d6ea;
+  --color-stone-300: #bcbcd9;
+  --color-stone-400: #a3a3c9;
+  --color-stone-500: #62628a;
+  --color-stone-600: #4b4b73;
+  --color-stone-700: #3d3c70;
+  --color-stone-800: #302f5c;
+  --color-stone-900: #232248;
+  --color-stone-950: #191837;
+  --color-lana: #ffc24b;
+}
+
+/* Manta colgada: el borde de abajo termina en flecos */
+.flecos {
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 16px) no-repeat,
+    repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 7px) bottom / 100% 16px no-repeat;
+}
+
+:where(a, button):focus-visible {
+  outline: 3px solid var(--color-lana);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
 
 html {
@@ -16,5 +50,5 @@ html.dark {
 }
 
 body {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-gabarito), system-ui, sans-serif;
 }

@@ -35,7 +35,7 @@ function Gallery({ images, alt }: { images: string[]; alt: string }) {
             const el = e.currentTarget;
             setI(Math.round(el.scrollLeft / el.clientWidth));
           }}
-          className="flex aspect-square w-full snap-x snap-mandatory overflow-x-auto bg-stone-200 [scrollbar-width:none] dark:bg-stone-900 sm:rounded-3xl"
+          className="flex aspect-square w-full snap-x lg:aspect-auto lg:h-[calc(100vh-13rem)] lg:min-h-[420px] snap-mandatory overflow-x-auto bg-stone-200 [scrollbar-width:none] dark:bg-stone-900 sm:rounded-3xl"
         >
           {list.map((u, n) => (
             // eslint-disable-next-line @next/next/no-img-element
@@ -233,7 +233,7 @@ export default function ProductDetail({ p }: { p: Product }) {
     <div className="relative min-h-screen bg-stone-50 pb-28 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
       {/* En celular los botones flotan sobre la foto; en computadora es una barra normal */}
       <header className="absolute inset-x-0 top-0 z-10 sm:sticky sm:border-b sm:border-stone-200/80 sm:bg-white/90 sm:backdrop-blur sm:dark:border-stone-800/80 sm:dark:bg-stone-950/90">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-4 sm:py-2.5">
+        <div className="mx-auto flex max-w-[2200px] items-center justify-between gap-2 px-3 py-3 sm:px-6 lg:px-10 sm:py-2.5">
           <Link href="/" className="flex h-10 items-center gap-1 rounded-full text-sm font-semibold">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-black/45 text-xl text-white backdrop-blur sm:bg-stone-100 sm:text-stone-900 sm:dark:bg-stone-900 sm:dark:text-stone-100">‹</span>
             <span className="hidden truncate pl-1 sm:inline">{STORE_NAME}</span>
@@ -253,17 +253,17 @@ export default function ProductDetail({ p }: { p: Product }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl sm:grid sm:grid-cols-2 sm:items-start sm:gap-8 sm:px-4 sm:pb-10 sm:pt-6 lg:grid-cols-[3fr_2fr]">
+      <main className="mx-auto max-w-[2200px] sm:grid sm:grid-cols-2 sm:items-start sm:gap-8 sm:px-6 sm:pb-10 sm:pt-6 lg:grid-cols-[3fr_2fr] lg:gap-12 lg:px-10">
         <div className="sm:sticky sm:top-20"><div className={soldOut ? "grayscale" : ""}><Gallery images={p.images} alt={p.name} /></div></div>
 
         <div className="space-y-5 px-3 pt-4 sm:px-0 sm:pt-0">
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-500 dark:text-stone-400">
               {p.brand && <span className="text-stone-800 dark:text-stone-200">{p.brand}</span>}
               {p.brand && p.category && <span>·</span>}
               {p.category && <span>{p.category}</span>}
               <span
-                className={`ml-auto rounded-full px-2 py-0.5 normal-case tracking-normal ${
+                className={`ml-auto rounded-full px-2 py-0.5 ${
                   soldOut
                     ? "bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
                     : reserved
@@ -274,9 +274,9 @@ export default function ProductDetail({ p }: { p: Product }) {
                 {soldOut ? "✓ Vendido" : reserved ? "⏳ Reservado" : "● Disponible"}
               </span>
             </div>
-            <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{p.name}</h1>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight lg:text-5xl">{p.name}</h1>
             <div className="flex items-baseline gap-2.5">
-              <p className="text-3xl font-extrabold tabular-nums">{money(p.price)}</p>
+              <p className="text-3xl font-extrabold tabular-nums lg:text-4xl">{money(p.price)}</p>
               {off > 0 && (
                 <>
                   <p className="text-lg text-stone-400 line-through tabular-nums">{money(p.oldPrice!)}</p>

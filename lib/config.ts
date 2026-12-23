@@ -1,6 +1,7 @@
 // Configuración de la tienda. Cambia estos valores a los tuyos.
 export const STORE_NAME = "Mi Tienda";
-export const STORE_TAGLINE = "Mantas temáticas de segunda · Pide por WhatsApp";
+// Título grande de la portada
+export const STORE_HEADLINE = "Mantas temáticas de segunda mano, listas para usar";
 
 // Número con código de país (Bolivia = 591), solo dígitos.
 export const WHATSAPP_NUMBER =

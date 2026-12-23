@@ -4,9 +4,163 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { STATUSES, statusOf, type Product, type Status } from "@/lib/products";
 import { contactWhatsAppUrl, money, productWhatsAppUrl, reservedWhatsAppUrl, similarWhatsAppUrl } from "@/lib/whatsapp";
-import { STORE_NAME, STORE_TAGLINE } from "@/lib/config";
+import { STORE_HEADLINE, STORE_INFO, STORE_NAME } from "@/lib/config";
 import ThemeToggle from "./ThemeToggle";
 import { Photo, WaIcon } from "./ui";
+
+// Todo el sitio usa el ancho completo de la pantalla con este margen
+const GUTTER = "px-3 sm:px-6 lg:px-10";
+
+function Search({ value, onChange, className }: { value: string; onChange: (v: string) => void; className: string }) {
+  return (
+    <label className={`relative items-center ${className}`}>
+      <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-4 h-5 w-5 fill-none stroke-stone-500 dark:stroke-stone-400" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </svg>
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Buscar manta"
+        aria-label="Buscar producto"
+        className="h-11 w-full rounded-full bg-white pl-11 pr-4 text-base outline-none ring-1 ring-stone-200 placeholder:text-stone-500 focus:ring-2 focus:ring-lana dark:bg-stone-900 dark:ring-stone-800 dark:placeholder:text-stone-400"
+      />
+    </label>
+  );
+}
+
+// Mantas colgadas en la portada: usa la última foto de cada producto (el detalle de la tela)
+const DROP = ["h-[88%]", "h-full", "h-[78%]", "h-[94%]"];
+
+function Hero({ products }: { products: Product[] }) {
+  const hung = products.slice(0, 4);
+  return (
+    <section className={`${GUTTER} grid gap-x-12 md:grid-cols-2 xl:grid-cols-[2fr_3fr]`}>
+      <div className="order-2 pb-6 pt-5 md:order-1 md:self-center md:py-10">
+        <h1 className="max-w-[16ch] text-balance text-[2rem] font-extrabold leading-[1.02] tracking-tight sm:text-5xl xl:text-6xl 2xl:text-7xl">
+          {STORE_HEADLINE}
+        </h1>
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-stone-600 dark:text-stone-300 lg:mt-6 lg:text-lg">
+          {STORE_INFO.map((s) => (
+            <li key={s.title}>{s.short}</li>
+          ))}
+        </ul>
+      </div>
+      {hung.length > 0 && (
+        <div className="order-1 flex h-36 items-start gap-2 sm:h-52 sm:gap-4 md:order-2 md:h-72 xl:h-96">
+          {hung.map((p, i) => (
+            <Link
+              key={p.id}
+              href={`/producto/${p.id}`}
+              aria-label={`Ver ${p.name}`}
+              className={`flecos min-w-0 flex-1 transition-[height] duration-300 hover:h-full ${DROP[i]}`}
+            >
+              <Photo url={p.images[p.images.length - 1]} alt="" className="h-full w-full" />
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Card({ p }: { p: Product }) {
+  const st = statusOf(p);
+  const soldOut = st === "vendido";
+  const reserved = st === "reservado";
+  const off = st === "disponible" && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  const badge = "absolute left-2 top-2 rounded-lg px-2 py-0.5 text-sm font-bold sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-base";
+
+  return (
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white dark:bg-stone-900">
+      <Link href={`/producto/${p.id}`} className="relative block overflow-hidden" aria-label={`Ver ${p.name}`}>
+        <Photo
+          url={p.images[0]}
+          alt={p.name}
+          className={`aspect-square w-full transition duration-300 group-hover:scale-[1.03] ${soldOut ? "opacity-60 grayscale" : reserved ? "opacity-80" : ""}`}
+        />
+        {soldOut ? (
+          <span className={`${badge} bg-stone-950 text-white`}>Vendido</span>
+        ) : reserved ? (
+          <span className={`${badge} bg-lana text-stone-950`}>Reservado</span>
+        ) : off > 0 ? (
+          <span className={`${badge} bg-lana text-stone-950`}>-{off}%</span>
+        ) : null}
+      </Link>
+      <div className="flex flex-1 flex-col p-3 sm:p-4 xl:p-5">
+        <Link href={`/producto/${p.id}`}>
+          <h2 className="line-clamp-2 text-base font-bold leading-tight sm:text-xl xl:text-2xl">
+            {p.brand && <span className="text-stone-500 dark:text-stone-400">{p.brand} </span>}
+            {p.name}
+          </h2>
+          <p className="mt-1 text-[13px] leading-snug text-stone-500 dark:text-stone-400 sm:text-base">
+            {p.measure && <span className="block">{p.measure.split("·")[0].trim()}</span>}
+            {p.condition && <span className="block">{p.condition}</span>}
+          </p>
+        </Link>
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3">
+          <p className="whitespace-nowrap text-xl font-extrabold leading-none tabular-nums sm:text-2xl xl:text-3xl">
+            {money(p.price)}
+            {off > 0 && (
+              <s className="ml-1.5 text-[13px] font-medium text-stone-500 dark:text-stone-400 sm:text-base">{money(p.oldPrice!)}</s>
+            )}
+          </p>
+          <a
+            href={soldOut ? similarWhatsAppUrl(p) : reserved ? reservedWhatsAppUrl(p) : productWhatsAppUrl(p)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={
+              soldOut ? `Preguntar por una parecida a ${p.name}` : reserved ? `Avisarme si se libera ${p.name}` : `Pedir ${p.name} por WhatsApp`
+            }
+            className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-bold transition active:scale-95 sm:flex-none sm:px-5 ${
+              soldOut
+                ? "bg-stone-200 text-stone-900 hover:bg-stone-300 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
+                : reserved
+                  ? "bg-lana text-stone-950 hover:brightness-95"
+                  : "bg-[#25D366] text-stone-950 hover:brightness-95"
+            }`}
+          >
+            <WaIcon className="h-5 w-5" /> {soldOut ? "Similar" : reserved ? "Avisarme" : "Pedir"}
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// Con pocas mantas, el aviso ocupa las columnas libres de la fila; con más, va como franja debajo.
+const ASK_SPAN: Record<number, string> = {
+  0: "",
+  1: "md:col-span-2 lg:col-span-3",
+  2: "md:col-span-1 lg:col-span-2",
+  3: "md:col-span-3 lg:col-span-1",
+};
+
+function Ask({ count }: { count: number }) {
+  return (
+    <aside
+      className={`col-span-full flex flex-col items-start justify-end gap-5 rounded-2xl bg-lana p-6 text-stone-950 lg:p-8 ${
+        count > 3 ? "md:flex-row md:items-center md:justify-between" : ASK_SPAN[count]
+      }`}
+    >
+      <div>
+        <h2 className="max-w-[20ch] text-balance text-2xl font-extrabold leading-tight sm:text-3xl xl:text-4xl">¿Buscas otro diseño?</h2>
+        <p className="mt-2 max-w-[44ch] text-base leading-snug sm:text-lg">
+          Dinos qué personaje, color o tamaño quieres y te respondemos si la tenemos.
+        </p>
+      </div>
+      <a
+        href={contactWhatsAppUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-stone-950 px-6 text-base font-bold text-white transition hover:bg-stone-800"
+      >
+        <WaIcon className="h-5 w-5" /> Preguntar
+      </a>
+    </aside>
+  );
+}
 
 export default function Store({ products }: { products: Product[] }) {
   const [q, setQ] = useState("");
@@ -26,194 +180,97 @@ export default function Store({ products }: { products: Product[] }) {
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
-      {/* Barra fija mínima: nombre, tema y WhatsApp */}
-      <header className="sticky top-0 z-10 border-b border-stone-200/80 bg-white/90 backdrop-blur dark:border-stone-800/80 dark:bg-stone-950/90">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-2.5 sm:px-4">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-extrabold leading-tight tracking-tight">{STORE_NAME}</p>
-            <p className="truncate text-[11px] leading-tight text-stone-500 dark:text-stone-400">{STORE_TAGLINE}</p>
-          </div>
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="🔍  Buscar…"
-            aria-label="Buscar producto"
-            className="hidden h-10 w-72 rounded-full bg-stone-100 px-4 text-sm outline-none ring-[#25D366] focus:ring-2 dark:bg-stone-900 md:block"
-          />
+      <header className="sticky top-0 z-10 bg-stone-50 dark:bg-stone-950">
+        <div className={`${GUTTER} flex h-16 items-center gap-2 sm:gap-3 lg:h-[72px]`}>
+          <p className="min-w-0 flex-1 truncate text-xl font-extrabold tracking-tight lg:text-2xl">{STORE_NAME}</p>
+          <Search value={q} onChange={setQ} className="hidden w-full max-w-md md:flex" />
           <ThemeToggle />
           <a
             href={contactWhatsAppUrl()}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Escríbenos por WhatsApp"
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#25D366] px-3 text-sm font-bold text-stone-950 transition hover:brightness-95 sm:px-4"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#25D366] px-3 text-[15px] font-bold text-stone-950 transition hover:brightness-95 sm:px-5"
           >
             <WaIcon className="h-5 w-5" /> <span className="hidden min-[380px]:inline">Escríbenos</span>
           </a>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-2 pb-6 pt-2.5 sm:px-4 sm:pt-4">
-        {/* Pestañas: Disponibles / Reservados / Vendidos */}
-        <div role="tablist" className="mb-2.5 grid grid-cols-3 gap-1 rounded-2xl bg-stone-200/70 p-1 dark:bg-stone-900 md:mx-auto md:max-w-md">
-          {STATUSES.map((st) => {
-            const active = tab === st.id;
-            return (
-              <button
-                key={st.id}
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(st.id)}
-                className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-[13px] font-bold transition ${
-                  active ? "bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-white" : "text-stone-500 dark:text-stone-400"
-                }`}
-              >
-                {st.plural}
-                <span
-                  className={`min-w-5 rounded-full px-1.5 text-[11px] tabular-nums ${
+      <Hero products={products.filter((p) => statusOf(p) === "disponible")} />
+
+      <main className={`${GUTTER} pb-8 pt-2 lg:pt-6`}>
+        <Search value={q} onChange={setQ} className="mb-3 flex md:hidden" />
+
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div role="tablist" aria-label="Estado" className="flex gap-5 sm:gap-8">
+            {STATUSES.map((st) => {
+              const active = tab === st.id;
+              return (
+                <button
+                  key={st.id}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(st.id)}
+                  className={`border-b-[3px] py-2 text-base font-bold transition sm:text-xl ${
                     active
-                      ? st.id === "disponible"
-                        ? "bg-[#25D366] text-stone-950"
-                        : st.id === "reservado"
-                          ? "bg-amber-400 text-stone-950"
-                          : "bg-stone-900 text-white dark:bg-white dark:text-stone-900"
-                      : "bg-stone-300/80 dark:bg-stone-800"
+                      ? "border-lana"
+                      : "border-transparent text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
                   }`}
                 >
-                  {count(st.id)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  {st.plural} <span className="font-medium tabular-nums">{count(st.id)}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Buscador (celular) y categorías: se van al hacer scroll para dejar espacio a los productos */}
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="🔍  Buscar producto…"
-          aria-label="Buscar producto"
-          className="h-11 w-full rounded-full bg-white px-4 text-[15px] outline-none ring-1 ring-stone-200 focus:ring-2 focus:ring-[#25D366] dark:bg-stone-900 dark:ring-stone-800 md:hidden"
-        />
-        <div className="-mx-2 mt-2 flex items-center gap-1.5 overflow-x-auto px-2 pb-0.5 [scrollbar-width:none] sm:-mx-4 sm:px-4 md:mt-0">
-          {cats.length > 2 &&
-            cats.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCat(c)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                  c === cat
-                    ? "bg-[#25D366] text-stone-950"
-                    : "bg-white text-stone-600 ring-1 ring-stone-200 dark:bg-stone-900 dark:text-stone-300 dark:ring-stone-800"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
-          <span className="ml-auto hidden shrink-0 pl-2 text-xs font-semibold sm:inline text-stone-500 dark:text-stone-400">
-            <span className="text-[#25D366]">●</span> {shown.length} {shown.length === 1 ? "producto" : "productos"}
-          </span>
+          {cats.length > 2 && (
+            <div className="-mx-3 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none] sm:mx-0 sm:px-1">
+              {cats.map((c) => (
+                <button
+                  key={c}
+                  aria-pressed={c === cat}
+                  onClick={() => setCat(c)}
+                  className={`h-10 shrink-0 rounded-full px-4 text-[15px] font-semibold transition ${
+                    c === cat
+                      ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950"
+                      : "bg-white text-stone-600 hover:bg-stone-200 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {shown.length === 0 && (
-          <p className="py-16 text-center text-stone-500">
+          <p className="py-10 text-lg text-stone-500 dark:text-stone-400">
             {q || cat !== "Todos"
-              ? "No encontramos productos con esa búsqueda."
+              ? "No hay mantas con esa búsqueda en esta pestaña."
               : tab === "reservado"
-                ? "No hay productos reservados ahora."
+                ? "No hay mantas reservadas ahora."
                 : tab === "vendido"
-                  ? "Todavía no hay vendidos."
-                  : "No hay productos disponibles ahora. ¡Vuelve pronto!"}
+                  ? "Todavía no hay vendidas."
+                  : "No hay mantas disponibles ahora."}
           </p>
         )}
 
-        {/* Productos: 2 columnas en celular, hasta 5 en pantallas grandes */}
-        <div className="mt-2.5 grid grid-cols-2 gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {shown.map((p) => {
-            const st = statusOf(p);
-            const soldOut = st === "vendido";
-            const reserved = st === "reservado";
-            const off = st === "disponible" && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
-            return (
-              <article
-                key={p.id}
-                className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 transition hover:ring-stone-300 dark:bg-stone-900 dark:ring-stone-800 dark:hover:ring-stone-700"
-              >
-                <Link href={`/producto/${p.id}`} className="relative block overflow-hidden" aria-label={`Ver ${p.name}`}>
-                  <Photo
-                    url={p.images[0]}
-                    alt={p.name}
-                    className={`aspect-[4/5] w-full transition duration-300 group-hover:scale-[1.03] ${soldOut ? "opacity-60 grayscale" : reserved ? "opacity-80" : ""}`}
-                  />
-                  <div className="absolute left-2 top-2 flex flex-wrap gap-1">
-                    {soldOut ? (
-                      <span className="rounded-full bg-stone-950/85 px-2 py-0.5 text-[11px] font-bold text-white">✓ Vendido</span>
-                    ) : reserved ? (
-                      <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-stone-950">⏳ Reservado</span>
-                    ) : (
-                      <>
-                        {off > 0 && <span className="rounded-md bg-red-500 px-1.5 py-0.5 text-[11px] font-bold text-white">-{off}%</span>}
-                        {p.condition && (
-                          <span className="rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold text-stone-800">{p.condition}</span>
-                        )}
-                      </>
-                    )}
-                  </div>
-                  {p.images.length > 1 ? (
-                    <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-semibold text-white">
-                      📷 {p.images.length}
-                    </span>
-                  ) : null}
-                </Link>
-                <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2">
-                  <Link href={`/producto/${p.id}`}>
-                    <h2 className="line-clamp-2 text-[14px] font-semibold leading-snug">
-                      {p.brand && <span className="text-stone-500 dark:text-stone-400">{p.brand} · </span>}
-                      {p.name}
-                    </h2>
-                    {p.measure && (
-                      <p className="mt-0.5 truncate text-[12px] text-stone-500 dark:text-stone-400">{p.measure.split("·")[0].trim()}</p>
-                    )}
-                  </Link>
-                  <div className="mt-auto flex items-end justify-between gap-1.5 pt-1.5">
-                    <div className="min-w-0 leading-tight">
-                      {off > 0 && <p className="text-[11px] text-stone-400 line-through tabular-nums">{money(p.oldPrice!)}</p>}
-                      <p className="text-[17px] font-extrabold tabular-nums">{money(p.price)}</p>
-                    </div>
-                    <a
-                      href={soldOut ? similarWhatsAppUrl(p) : reserved ? reservedWhatsAppUrl(p) : productWhatsAppUrl(p)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={
-                        soldOut ? `Preguntar por una parecida a ${p.name}` : reserved ? `Avisarme si se libera ${p.name}` : `Pedir ${p.name} por WhatsApp`
-                      }
-                      className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[13px] font-bold transition active:scale-95 ${
-                        soldOut
-                          ? "bg-stone-200 text-stone-700 hover:bg-stone-300 dark:bg-stone-800 dark:text-stone-200"
-                          : reserved
-                            ? "bg-amber-400 text-stone-950 hover:brightness-95"
-                            : "bg-[#25D366] text-stone-950 hover:brightness-95"
-                      }`}
-                    >
-                      <WaIcon className="h-4 w-4" /> {soldOut ? "Similar" : reserved ? "Avisarme" : "Pedir"}
-                    </a>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        {/* 2 columnas en celular, 3 en tablet, 4 en computadora; 5 en pantallas muy anchas si hay suficientes */}
+        <div
+          className={`mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:mt-5 lg:grid-cols-4 lg:gap-5 ${
+            shown.length > 4 ? "min-[1900px]:grid-cols-5" : ""
+          }`}
+        >
+          {shown.map((p) => (
+            <Card key={p.id} p={p} />
+          ))}
+          <Ask count={shown.length} />
         </div>
 
-        <footer className="mt-6 flex flex-col items-center gap-3 border-t border-stone-200 pt-5 text-center text-sm text-stone-500 dark:border-stone-800 dark:text-stone-400">
-          <p>
-            ¿No encuentras lo que buscas?{" "}
-            <a href={contactWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-600 underline dark:text-[#25D366]">
-              Escríbenos
-            </a>
-          </p>
-          <Link href="/admin" className="text-xs text-stone-400 hover:underline dark:text-stone-600">
+        <footer className="mt-8 flex flex-wrap justify-between gap-3 text-sm text-stone-500 dark:text-stone-400">
+          <p>{STORE_NAME}</p>
+          <Link href="/admin" className="hover:underline">
             Ingresar como admin
           </Link>
         </footer>
