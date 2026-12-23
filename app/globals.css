@@ -22,6 +22,7 @@
   --color-stone-900: #232248;
   --color-stone-950: #191837;
   --color-lana: #ffc24b;
+  --color-oferta: #ff6a4d;
 }
 
 :where(a, button):focus-visible {

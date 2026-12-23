@@ -2,11 +2,23 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { STATUSES, statusOf, type Product, type Status } from "@/lib/products";
-import { contactWhatsAppUrl, money, productWhatsAppUrl, reservedWhatsAppUrl, similarWhatsAppUrl } from "@/lib/whatsapp";
-import { STORE_HEADLINE, STORE_INFO, STORE_NAME } from "@/lib/config";
+import { discountOf, STATUSES, statusOf, type Product, type Status } from "@/lib/products";
+import { contactWhatsAppUrl } from "@/lib/whatsapp";
+import { STORE_NAME } from "@/lib/config";
 import ThemeToggle from "./ThemeToggle";
-import { Photo, WaIcon } from "./ui";
+import Hero from "./Hero";
+import ProductCard from "./ProductCard";
+import { WaIcon } from "./ui";
+
+// Búsqueda sin importar tildes ni mayúsculas: "audifonos" encuentra "Audífonos"
+const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+const SORTS: { label: string; compare: (a: Product, b: Product) => number }[] = [
+  { label: "Orden de la tienda", compare: () => 0 },
+  { label: "Precio más bajo", compare: (a, b) => a.price - b.price },
+  { label: "Precio más alto", compare: (a, b) => b.price - a.price },
+  { label: "Mayor descuento", compare: (a, b) => discountOf(b) - discountOf(a) },
+];
 
 // Todo el sitio usa el ancho completo de la pantalla con este margen
 const GUTTER = "px-3 sm:px-6 lg:px-10";
@@ -27,104 +39,6 @@ function Search({ value, onChange, className }: { value: string; onChange: (v: s
         className="h-11 w-full rounded-full bg-white pl-11 pr-4 text-base outline-none ring-1 ring-stone-200 placeholder:text-stone-500 focus:ring-2 focus:ring-lana dark:bg-stone-900 dark:ring-stone-800 dark:placeholder:text-stone-400"
       />
     </label>
-  );
-}
-
-// Portada: las 4 categorías con más productos disponibles, cada una con la foto de su primer producto
-function Hero({ products, onPick }: { products: Product[]; onPick: (category: string) => void }) {
-  const groups = new Map<string, Product[]>();
-  for (const p of products) if (p.category) groups.set(p.category, [...(groups.get(p.category) ?? []), p]);
-  const top = [...groups].sort((a, b) => b[1].length - a[1].length).slice(0, 4);
-
-  return (
-    <section className={`${GUTTER} grid gap-x-12 gap-y-5 pb-6 pt-3 lg:grid-cols-[2fr_3fr] lg:pt-4`}>
-      <div className="lg:self-center">
-        <h1 className="max-w-[16ch] text-balance text-[2.5rem] font-extrabold leading-none tracking-tight sm:text-6xl lg:text-5xl xl:text-6xl 2xl:text-7xl min-[1900px]:text-8xl">
-          {STORE_HEADLINE}
-        </h1>
-        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-stone-600 dark:text-stone-300 lg:mt-6 lg:text-lg">
-          {STORE_INFO.map((s) => (
-            <li key={s.title}>{s.short}</li>
-          ))}
-        </ul>
-      </div>
-      {top.length > 1 && (
-        <div className="flex gap-2 sm:gap-4">
-          {top.map(([name, items]) => (
-            <button key={name} onClick={() => onPick(name)} className="group flex min-w-0 flex-1 flex-col rounded-2xl text-left">
-              <span className="block aspect-square w-full overflow-hidden rounded-2xl">
-                <Photo url={items[0].images[0]} alt="" className="h-full w-full transition duration-300 group-hover:scale-105" />
-              </span>
-              <span className="mt-2 text-[13px] font-bold leading-tight sm:text-lg lg:text-base xl:text-xl">{name}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
-function Card({ p }: { p: Product }) {
-  const st = statusOf(p);
-  const soldOut = st === "vendido";
-  const reserved = st === "reservado";
-  const off = st === "disponible" && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
-  const badge = "absolute left-2 top-2 rounded-lg px-2 py-0.5 text-sm font-bold sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-base";
-
-  return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white dark:bg-stone-900">
-      <Link href={`/producto/${p.id}`} className="relative block overflow-hidden" aria-label={`Ver ${p.name}`}>
-        <Photo
-          url={p.images[0]}
-          alt={p.name}
-          className={`aspect-square w-full transition duration-300 group-hover:scale-[1.03] ${soldOut ? "opacity-60 grayscale" : reserved ? "opacity-80" : ""}`}
-        />
-        {soldOut ? (
-          <span className={`${badge} bg-stone-950 text-white`}>Vendido</span>
-        ) : reserved ? (
-          <span className={`${badge} bg-lana text-stone-950`}>Reservado</span>
-        ) : off > 0 ? (
-          <span className={`${badge} bg-lana text-stone-950`}>-{off}%</span>
-        ) : null}
-      </Link>
-      <div className="flex flex-1 flex-col p-3 sm:p-4 xl:p-5">
-        <Link href={`/producto/${p.id}`}>
-          <h2 className="line-clamp-2 text-base font-bold leading-tight sm:text-xl xl:text-2xl">
-            {p.brand && <span className="text-stone-500 dark:text-stone-400">{p.brand} </span>}
-            {p.name}
-          </h2>
-          <p className="mt-1 text-[13px] leading-snug text-stone-500 dark:text-stone-400 sm:text-base">
-            {p.measure && <span className="block">{p.measure.split("·")[0].trim()}</span>}
-            {p.condition && <span className="block">{p.condition}</span>}
-          </p>
-        </Link>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3">
-          <p className="whitespace-nowrap text-xl font-extrabold leading-none tabular-nums sm:text-2xl xl:text-3xl">
-            {money(p.price)}
-            {off > 0 && (
-              <s className="ml-1.5 text-[13px] font-medium text-stone-500 dark:text-stone-400 sm:text-base">{money(p.oldPrice!)}</s>
-            )}
-          </p>
-          <a
-            href={soldOut ? similarWhatsAppUrl(p) : reserved ? reservedWhatsAppUrl(p) : productWhatsAppUrl(p)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={
-              soldOut ? `Preguntar por algo parecido a ${p.name}` : reserved ? `Avisarme si se libera ${p.name}` : `Pedir ${p.name} por WhatsApp`
-            }
-            className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-bold transition active:scale-95 sm:flex-none sm:px-5 ${
-              soldOut
-                ? "bg-stone-200 text-stone-900 hover:bg-stone-300 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
-                : reserved
-                  ? "bg-lana text-stone-950 hover:brightness-95"
-                  : "bg-[#25D366] text-stone-950 hover:brightness-95"
-            }`}
-          >
-            <WaIcon className="h-5 w-5" /> {soldOut ? "Similar" : reserved ? "Avisarme" : "Pedir"}
-          </a>
-        </div>
-      </div>
-    </article>
   );
 }
 
@@ -159,6 +73,7 @@ export default function Store({ products }: { products: Product[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("Todos");
   const [tab, setTab] = useState<Status>("disponible");
+  const [sort, setSort] = useState(0);
   const list = useRef<HTMLElement>(null);
   const pickCategory = (c: string) => {
     setQ("");
@@ -175,8 +90,8 @@ export default function Store({ products }: { products: Product[] }) {
     (p) =>
       statusOf(p) === tab &&
       (cat === "Todos" || p.category === cat) &&
-      (p.name + " " + p.description).toLowerCase().includes(q.trim().toLowerCase())
-  );
+      plain(`${p.name} ${p.brand ?? ""} ${p.category ?? ""} ${p.description}`).includes(plain(q.trim()))
+  ).sort(SORTS[sort].compare);
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
@@ -197,12 +112,15 @@ export default function Store({ products }: { products: Product[] }) {
         </div>
       </header>
 
-      <Hero products={products.filter((p) => statusOf(p) === "disponible")} onPick={pickCategory} />
+      {/* Al buscar se oculta la portada para que los resultados queden a la vista */}
+      {!q.trim() && (
+        <Hero products={products.filter((p) => statusOf(p) === "disponible")} onPick={pickCategory} className={GUTTER} />
+      )}
 
       <main ref={list} className={`${GUTTER} scroll-mt-16 pb-8 pt-2 lg:pt-6`}>
         <Search value={q} onChange={setQ} className="mb-3 flex md:hidden" />
 
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div role="tablist" aria-label="Estado" className="flex gap-5 sm:gap-8">
             {STATUSES.map((st) => {
               const active = tab === st.id;
@@ -212,7 +130,7 @@ export default function Store({ products }: { products: Product[] }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTab(st.id)}
-                  className={`border-b-[3px] py-2 text-base font-bold transition sm:text-xl ${
+                  className={`whitespace-nowrap border-b-[3px] py-2 text-base font-bold transition sm:text-xl ${
                     active
                       ? "border-lana"
                       : "border-transparent text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
@@ -224,6 +142,7 @@ export default function Store({ products }: { products: Product[] }) {
             })}
           </div>
 
+          <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
           {cats.length > 2 && (
             <div className="-mx-3 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none] sm:mx-0 sm:px-1">
               {cats.map((c) => (
@@ -242,6 +161,19 @@ export default function Store({ products }: { products: Product[] }) {
               ))}
             </div>
           )}
+            <select
+              value={sort}
+              onChange={(e) => setSort(Number(e.target.value))}
+              aria-label="Ordenar productos"
+              className="h-10 shrink-0 self-start rounded-full border-r-[12px] border-transparent bg-white pl-4 text-[15px] font-semibold dark:bg-stone-900 md:self-auto"
+            >
+              {SORTS.map((o, i) => (
+                <option key={o.label} value={i}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {shown.length === 0 && (
@@ -259,7 +191,7 @@ export default function Store({ products }: { products: Product[] }) {
         {/* 2 columnas en celular, 3 en tablet, 4 en computadora */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:mt-5 lg:grid-cols-4 lg:gap-5">
           {shown.map((p) => (
-            <Card key={p.id} p={p} />
+            <ProductCard key={p.id} p={p} />
           ))}
           <Ask count={shown.length} />
         </div>

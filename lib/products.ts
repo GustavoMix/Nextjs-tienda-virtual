@@ -9,6 +9,10 @@ export const STATUSES: { id: Status; label: string; plural: string }[] = [
 ];
 export const statusOf = (p: Product): Status => p.status ?? "disponible";
 
+// Porcentaje de descuento (0 si no está en oferta)
+export const discountOf = (p: Product) =>
+  p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+
 export type Product = {
   id: string; // también es el link: /producto/<id>  (sin espacios ni tildes)
   name: string;
@@ -146,6 +150,13 @@ const PRODUCTS: Product[] = [
 // Cuando metas Supabase solo cambias el cuerpo de estas funciones (ver README).
 export async function getProducts(): Promise<Product[]> {
   return PRODUCTS;
+}
+
+// Para el final de cada ficha: disponibles, primero los de la misma categoría
+export async function getRelated(p: Product, max = 4): Promise<Product[]> {
+  const others = (await getProducts()).filter((x) => x.id !== p.id && statusOf(x) === "disponible");
+  const same = (x: Product) => Number(!!p.category && x.category === p.category);
+  return others.sort((a, b) => same(b) - same(a)).slice(0, max);
 }
 
 export async function getProduct(id: string): Promise<Product | undefined> {

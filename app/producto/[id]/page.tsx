@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetail from "@/components/ProductDetail";
-import { getProduct, getProducts } from "@/lib/products";
+import { getProduct, getProducts, getRelated } from "@/lib/products";
 import { money } from "@/lib/whatsapp";
 import { SITE_URL, STORE_NAME } from "@/lib/config";
 
@@ -35,5 +35,5 @@ export default async function ProductPage({ params }: PageProps<"/producto/[id]"
   const { id } = await params;
   const p = await getProduct(id);
   if (!p) notFound();
-  return <ProductDetail p={p} />;
+  return <ProductDetail p={p} related={await getRelated(p)} />;
 }

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { statusOf, type Product } from "@/lib/products";
+import { discountOf, statusOf, type Product } from "@/lib/products";
 import { money, productWhatsAppUrl, reservedWhatsAppUrl, similarWhatsAppUrl } from "@/lib/whatsapp";
 import { SITE_URL, STORE_INFO, STORE_NAME } from "@/lib/config";
 import ThemeToggle from "./ThemeToggle";
+import ProductCard from "./ProductCard";
 import PhotoViewer from "./PhotoViewer";
 import { WaIcon, src } from "./ui";
 
@@ -168,7 +169,7 @@ function Chips({
   );
 }
 
-export default function ProductDetail({ p }: { p: Product }) {
+export default function ProductDetail({ p, related }: { p: Product; related: Product[] }) {
   const [size, setSize] = useState<string>();
   const [color, setColor] = useState<string>();
   const [warn, setWarn] = useState(false);
@@ -181,7 +182,7 @@ export default function ProductDetail({ p }: { p: Product }) {
   const needsSize = !!p.sizes?.length && !size;
   const link = SITE_URL ? `${SITE_URL}/producto/${p.id}/` : undefined;
   const waUrl = productWhatsAppUrl(p, { size, color, link });
-  const off = p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  const off = discountOf(p);
 
   const flash = (m: string) => {
     setToast(m);
@@ -280,7 +281,7 @@ export default function ProductDetail({ p }: { p: Product }) {
               {off > 0 && (
                 <>
                   <p className="text-lg text-stone-400 line-through tabular-nums">{money(p.oldPrice!)}</p>
-                  <span className="rounded-md bg-red-500 px-1.5 py-0.5 text-xs font-bold text-white">-{off}%</span>
+                  <span className="rounded-md bg-oferta px-2 py-0.5 text-base font-bold text-stone-950">-{off}%</span>
                 </>
               )}
             </div>
@@ -337,6 +338,17 @@ export default function ProductDetail({ p }: { p: Product }) {
           </p>
         </div>
       </main>
+
+      {related.length > 0 && (
+        <section className="mx-auto max-w-[2200px] px-3 pt-10 sm:px-6 lg:px-10">
+          <h2 className="text-2xl font-extrabold tracking-tight lg:text-4xl">También te puede gustar</h2>
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 lg:mt-6 lg:grid-cols-4 lg:gap-5">
+            {related.map((r) => (
+              <ProductCard key={r.id} p={r} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Barra fija abajo en celular: precio + botón de WhatsApp */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-white/95 px-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95 sm:hidden">
