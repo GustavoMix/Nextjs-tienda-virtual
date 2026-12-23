@@ -1,0 +1,5 @@
+:HL["/Nextjs-tienda-virtual/_next/static/chunks/3ae0ht3re8n5v.css","style"]
+:HL["/Nextjs-tienda-virtual/_next/static/media/e09a3b91bd741a49-s.p.1lywp3x9jvm8e.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"admin","h":96,"c":"$Q2"}]]
+0:{"b":"footQW_daCyexRMo2FL7w","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

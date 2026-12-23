@@ -1,0 +1,4 @@
+:HL["/Nextjs-tienda-virtual/_next/static/chunks/3ae0ht3re8n5v.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"footQW_daCyexRMo2FL7w","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
