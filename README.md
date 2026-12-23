@@ -10,21 +10,22 @@ npm run dev                  # http://localhost:3000
 ```
 
 ## Subir tus productos
-Ahora hay 6 mantas de demostración con dibujos de ejemplo (`public/productos/manta-*.svg`).
+Es una tienda general. Ahora hay 10 productos de demostración con dibujos de ejemplo (`public/productos/`).
+La portada muestra sola las 4 categorías con más productos disponibles.
 1. Guarda las fotos (las de Facebook) en `public/productos/`.
 2. Edita `lib/products.ts`. Cada producto tiene su propia página en `/producto/<id>`:
 ```ts
 {
-  id: "manta-stitch",                     // el link (sin espacios ni tildes)
-  name: "Manta Stitch",
-  category: "Infantil",
+  id: "zapatillas-rojas",                 // el link (sin espacios ni tildes)
+  name: "Zapatillas rojas",
+  category: "Ropa y accesorios",
   price: 100,
   oldPrice: 180,                          // opcional: precio anterior tachado
   condition: "Como nuevo",                // Nuevo | Como nuevo | Buen estado | Usado
-  measure: "1½ plazas · 150×200 cm",
+  measure: "Talla 40",
   stock: 1,                               // 1 = muestra "Única unidad"
   description: "Texto corto del producto.",
-  images: ["/productos/stitch-1.jpg", "/productos/stitch-2.jpg", "/productos/stitch-3.jpg"],
+  images: ["/productos/zapatillas-1.jpg", "/productos/zapatillas-2.jpg", "/productos/zapatillas-3.jpg"],
   status: "disponible",                   // "disponible" | "reservado" | "vendido"
 }
 ```

@@ -99,7 +99,7 @@ export default function ProductForm({
           <input id="price" type="number" inputMode="numeric" min="0" placeholder="Precio Bs *" value={price} onChange={(e) => setPrice(e.target.value)} className={field} />
           <input id="brand" placeholder="Marca" value={brand} onChange={(e) => setBrand(e.target.value)} className={field} />
         </div>
-        <input id="category" placeholder="Categoría (ej. Infantil, Navidad)" value={category} onChange={(e) => setCategory(e.target.value)} className={field} />
+        <input id="category" placeholder="Categoría (ej. Hogar, Electrónica)" value={category} onChange={(e) => setCategory(e.target.value)} className={field} />
         <textarea id="description" rows={3} placeholder="Descripción corta" value={description} onChange={(e) => setDescription(e.target.value)} className={field} />
         <div>
           <p className="mb-1.5 text-sm font-semibold">Estado</p>
@@ -118,7 +118,7 @@ export default function ProductForm({
             ))}
           </div>
         </div>
-        <input id="measure" placeholder="Medida (ej. 2 plazas · 180×220 cm)" value={measure} onChange={(e) => setMeasure(e.target.value)} className={field} />
+        <input id="measure" placeholder="Medida (ej. Talla 40, 5 litros)" value={measure} onChange={(e) => setMeasure(e.target.value)} className={field} />
 
         <div>
           <p className="mb-1.5 text-sm font-semibold">Situación</p>

@@ -24,13 +24,6 @@
   --color-lana: #ffc24b;
 }
 
-/* Manta colgada: el borde de abajo termina en flecos */
-.flecos {
-  mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - 16px) no-repeat,
-    repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 7px) bottom / 100% 16px no-repeat;
-}
-
 :where(a, button):focus-visible {
   outline: 3px solid var(--color-lana);
   outline-offset: 2px;

@@ -37,12 +37,12 @@ export const productWhatsAppUrl = (p: Product, { qty = 1, size, color, link }: C
 // Producto reservado: pedir que le avisen si se libera
 export const reservedWhatsAppUrl = (p: Product, link?: string) =>
   wa(
-    `¡Hola! 👋 Vi que la ${p.name} está reservada.${link ? `\n${link}` : ""}\n\nSi se libera, ¿me avisas? Me interesa.`
+    `¡Hola! 👋 Vi que este producto está reservado: ${p.name}.${link ? `\n${link}` : ""}\n\nSi se libera, ¿me avisas? Me interesa.`
   );
 
 // Producto vendido: preguntar por uno parecido
 export const similarWhatsAppUrl = (p: Product) =>
-  wa(`¡Hola! 👋 Vi que la ${p.name} ya se vendió. ¿Tienes otra parecida?`);
+  wa(`¡Hola! 👋 Vi que ya se vendió: ${p.name}. ¿Tienes algo parecido?`);
 
 // Enlace de contacto general
 export const contactWhatsAppUrl = () =>

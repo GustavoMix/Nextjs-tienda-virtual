@@ -86,7 +86,7 @@ function Gallery({ images, alt }: { images: string[]; alt: string }) {
 
 function ShareSheet({ name, onClose, onCopied }: { name: string; onClose: () => void; onCopied: () => void }) {
   const url = typeof window !== "undefined" ? window.location.href : "";
-  const text = `Mira esta ${name}: ${url}`;
+  const text = `Mira esto: ${name} ${url}`;
   const canNative = typeof navigator !== "undefined" && !!navigator.share;
   const item = "flex flex-col items-center gap-1.5 text-xs font-semibold";
   const circle = "grid h-14 w-14 place-items-center rounded-full text-2xl";
@@ -203,7 +203,7 @@ export default function ProductDetail({ p }: { p: Product }) {
       rel="noopener noreferrer"
       className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-stone-200 py-3.5 font-bold text-stone-800 transition hover:bg-stone-300 dark:bg-stone-800 dark:text-stone-100"
     >
-      <WaIcon /> ¿Tienes otra parecida?
+      <WaIcon /> ¿Tienes algo parecido?
     </a>
   ) : reserved ? (
     <a
@@ -291,12 +291,12 @@ export default function ProductDetail({ p }: { p: Product }) {
           )}
           {reserved && (
             <p className="rounded-2xl bg-amber-400/15 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
-              ⏳ Alguien la apartó. Si no la recoge, vuelve a estar disponible. Pide que te avisemos.
+              ⏳ Alguien lo apartó. Si no lo recoge, vuelve a estar disponible. Pide que te avisemos.
             </p>
           )}
           {soldOut && (
             <p className="rounded-2xl bg-stone-200/70 px-4 py-3 text-sm text-stone-600 dark:bg-stone-900 dark:text-stone-300">
-              ✓ Esta ya se vendió. Escríbenos y te mostramos otras parecidas.
+              ✓ Ya se vendió. Escríbenos y te mostramos algo parecido.
             </p>
           )}
 

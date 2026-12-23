@@ -1,7 +1,7 @@
 // Configuración de la tienda. Cambia estos valores a los tuyos.
 export const STORE_NAME = "Mi Tienda";
 // Título grande de la portada
-export const STORE_HEADLINE = "Mantas temáticas de segunda mano, listas para usar";
+export const STORE_HEADLINE = "De todo un poco, a buen precio";
 
 // Número con código de país (Bolivia = 591), solo dígitos.
 export const WHATSAPP_NUMBER =
@@ -17,7 +17,7 @@ export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const STORE_INFO = [
   { icon: "🚚", title: "Entregas", short: "Envíos a todo Bolivia" },
   { icon: "💵", title: "Pago", short: "Efectivo o QR" },
-  { icon: "🧼", title: "Limpieza", short: "Lavadas y revisadas" },
+  { icon: "✅", title: "Revisión", short: "Productos revisados" },
 ];
 
 // Dirección pública de la tienda (se usa para poner el link del producto en el mensaje de WhatsApp)

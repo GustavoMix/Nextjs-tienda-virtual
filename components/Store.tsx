@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { STATUSES, statusOf, type Product, type Status } from "@/lib/products";
 import { contactWhatsAppUrl, money, productWhatsAppUrl, reservedWhatsAppUrl, similarWhatsAppUrl } from "@/lib/whatsapp";
 import { STORE_HEADLINE, STORE_INFO, STORE_NAME } from "@/lib/config";
@@ -22,7 +22,7 @@ function Search({ value, onChange, className }: { value: string; onChange: (v: s
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Buscar manta"
+        placeholder="Buscar producto"
         aria-label="Buscar producto"
         className="h-11 w-full rounded-full bg-white pl-11 pr-4 text-base outline-none ring-1 ring-stone-200 placeholder:text-stone-500 focus:ring-2 focus:ring-lana dark:bg-stone-900 dark:ring-stone-800 dark:placeholder:text-stone-400"
       />
@@ -30,15 +30,16 @@ function Search({ value, onChange, className }: { value: string; onChange: (v: s
   );
 }
 
-// Mantas colgadas en la portada: usa la última foto de cada producto (el detalle de la tela)
-const DROP = ["h-[88%]", "h-full", "h-[78%]", "h-[94%]"];
+// Portada: las 4 categorías con más productos disponibles, cada una con la foto de su primer producto
+function Hero({ products, onPick }: { products: Product[]; onPick: (category: string) => void }) {
+  const groups = new Map<string, Product[]>();
+  for (const p of products) if (p.category) groups.set(p.category, [...(groups.get(p.category) ?? []), p]);
+  const top = [...groups].sort((a, b) => b[1].length - a[1].length).slice(0, 4);
 
-function Hero({ products }: { products: Product[] }) {
-  const hung = products.slice(0, 4);
   return (
-    <section className={`${GUTTER} grid gap-x-12 md:grid-cols-2 xl:grid-cols-[2fr_3fr]`}>
-      <div className="order-2 pb-6 pt-5 md:order-1 md:self-center md:py-10">
-        <h1 className="max-w-[16ch] text-balance text-[2rem] font-extrabold leading-[1.02] tracking-tight sm:text-5xl xl:text-6xl 2xl:text-7xl">
+    <section className={`${GUTTER} grid gap-x-12 gap-y-5 pb-6 pt-3 lg:grid-cols-[2fr_3fr] lg:pt-4`}>
+      <div className="lg:self-center">
+        <h1 className="max-w-[16ch] text-balance text-[2.5rem] font-extrabold leading-none tracking-tight sm:text-6xl lg:text-5xl xl:text-6xl 2xl:text-7xl min-[1900px]:text-8xl">
           {STORE_HEADLINE}
         </h1>
         <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-stone-600 dark:text-stone-300 lg:mt-6 lg:text-lg">
@@ -47,17 +48,15 @@ function Hero({ products }: { products: Product[] }) {
           ))}
         </ul>
       </div>
-      {hung.length > 0 && (
-        <div className="order-1 flex h-36 items-start gap-2 sm:h-52 sm:gap-4 md:order-2 md:h-72 xl:h-96">
-          {hung.map((p, i) => (
-            <Link
-              key={p.id}
-              href={`/producto/${p.id}`}
-              aria-label={`Ver ${p.name}`}
-              className={`flecos min-w-0 flex-1 transition-[height] duration-300 hover:h-full ${DROP[i]}`}
-            >
-              <Photo url={p.images[p.images.length - 1]} alt="" className="h-full w-full" />
-            </Link>
+      {top.length > 1 && (
+        <div className="flex gap-2 sm:gap-4">
+          {top.map(([name, items]) => (
+            <button key={name} onClick={() => onPick(name)} className="group flex min-w-0 flex-1 flex-col rounded-2xl text-left">
+              <span className="block aspect-square w-full overflow-hidden rounded-2xl">
+                <Photo url={items[0].images[0]} alt="" className="h-full w-full transition duration-300 group-hover:scale-105" />
+              </span>
+              <span className="mt-2 text-[13px] font-bold leading-tight sm:text-lg lg:text-base xl:text-xl">{name}</span>
+            </button>
           ))}
         </div>
       )}
@@ -111,7 +110,7 @@ function Card({ p }: { p: Product }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={
-              soldOut ? `Preguntar por una parecida a ${p.name}` : reserved ? `Avisarme si se libera ${p.name}` : `Pedir ${p.name} por WhatsApp`
+              soldOut ? `Preguntar por algo parecido a ${p.name}` : reserved ? `Avisarme si se libera ${p.name}` : `Pedir ${p.name} por WhatsApp`
             }
             className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-bold transition active:scale-95 sm:flex-none sm:px-5 ${
               soldOut
@@ -129,25 +128,19 @@ function Card({ p }: { p: Product }) {
   );
 }
 
-// Con pocas mantas, el aviso ocupa las columnas libres de la fila; con más, va como franja debajo.
-const ASK_SPAN: Record<number, string> = {
-  0: "",
-  1: "md:col-span-2 lg:col-span-3",
-  2: "md:col-span-1 lg:col-span-2",
-  3: "md:col-span-3 lg:col-span-1",
-};
+// El aviso ocupa las columnas que queden libres en la última fila; si no queda ninguna, va como franja debajo.
+const MD_SPAN = ["md:col-span-3", "md:col-span-2", "md:col-span-1"];
+const LG_SPAN = ["lg:col-span-4 lg:flex-row lg:items-center lg:justify-between", "lg:col-span-3", "lg:col-span-2", "lg:col-span-1"];
 
 function Ask({ count }: { count: number }) {
   return (
     <aside
-      className={`col-span-full flex flex-col items-start justify-end gap-5 rounded-2xl bg-lana p-6 text-stone-950 lg:p-8 ${
-        count > 3 ? "md:flex-row md:items-center md:justify-between" : ASK_SPAN[count]
-      }`}
+      className={`col-span-full flex flex-col items-start justify-end gap-5 rounded-2xl bg-lana p-6 text-stone-950 lg:p-8 ${MD_SPAN[count % 3]} ${LG_SPAN[count % 4]}`}
     >
       <div>
-        <h2 className="max-w-[20ch] text-balance text-2xl font-extrabold leading-tight sm:text-3xl xl:text-4xl">¿Buscas otro diseño?</h2>
-        <p className="mt-2 max-w-[44ch] text-base leading-snug sm:text-lg">
-          Dinos qué personaje, color o tamaño quieres y te respondemos si la tenemos.
+        <h2 className="max-w-[20ch] text-balance text-2xl font-extrabold leading-tight sm:text-3xl xl:text-4xl">¿No encuentras lo que buscas?</h2>
+        <p className="mt-2 max-w-[44ch] text-pretty text-base leading-snug sm:text-lg">
+          Dinos qué producto necesitas y te respondemos si lo tenemos.
         </p>
       </div>
       <a
@@ -166,6 +159,13 @@ export default function Store({ products }: { products: Product[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("Todos");
   const [tab, setTab] = useState<Status>("disponible");
+  const list = useRef<HTMLElement>(null);
+  const pickCategory = (c: string) => {
+    setQ("");
+    setTab("disponible");
+    setCat(c);
+    list.current?.scrollIntoView({ behavior: "smooth" });
+  };
   const count = (st: Status) => products.filter((p) => statusOf(p) === st).length;
   const cats = useMemo(
     () => ["Todos", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean) as string[]))],
@@ -197,9 +197,9 @@ export default function Store({ products }: { products: Product[] }) {
         </div>
       </header>
 
-      <Hero products={products.filter((p) => statusOf(p) === "disponible")} />
+      <Hero products={products.filter((p) => statusOf(p) === "disponible")} onPick={pickCategory} />
 
-      <main className={`${GUTTER} pb-8 pt-2 lg:pt-6`}>
+      <main ref={list} className={`${GUTTER} scroll-mt-16 pb-8 pt-2 lg:pt-6`}>
         <Search value={q} onChange={setQ} className="mb-3 flex md:hidden" />
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -247,21 +247,17 @@ export default function Store({ products }: { products: Product[] }) {
         {shown.length === 0 && (
           <p className="py-10 text-lg text-stone-500 dark:text-stone-400">
             {q || cat !== "Todos"
-              ? "No hay mantas con esa búsqueda en esta pestaña."
+              ? "No hay productos con esa búsqueda en esta pestaña."
               : tab === "reservado"
-                ? "No hay mantas reservadas ahora."
+                ? "No hay productos reservados ahora."
                 : tab === "vendido"
-                  ? "Todavía no hay vendidas."
-                  : "No hay mantas disponibles ahora."}
+                  ? "Todavía no hay vendidos."
+                  : "No hay productos disponibles ahora."}
           </p>
         )}
 
-        {/* 2 columnas en celular, 3 en tablet, 4 en computadora; 5 en pantallas muy anchas si hay suficientes */}
-        <div
-          className={`mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:mt-5 lg:grid-cols-4 lg:gap-5 ${
-            shown.length > 4 ? "min-[1900px]:grid-cols-5" : ""
-          }`}
-        >
+        {/* 2 columnas en celular, 3 en tablet, 4 en computadora */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:mt-5 lg:grid-cols-4 lg:gap-5">
           {shown.map((p) => (
             <Card key={p.id} p={p} />
           ))}
