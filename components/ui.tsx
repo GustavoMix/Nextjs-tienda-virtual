@@ -12,12 +12,12 @@ export const WaIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
 );
 
 // Foto con respaldo: si no carga, muestra una caja
-export function Photo({ url, alt, className }: { url?: string; alt: string; className: string }) {
+export function Photo({ url, alt, className, eager }: { url?: string; alt: string; className: string; eager?: boolean }) {
   const [broken, setBroken] = useState(false);
   if (!url || broken)
     return <div className={`${className} grid place-items-center bg-stone-200 text-5xl dark:bg-stone-800`}>📦</div>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src(url)} alt={alt} loading="lazy" onError={() => setBroken(true)} className={`${className} object-cover`} />
+    <img src={src(url)} alt={alt} loading={eager ? "eager" : "lazy"} onError={() => setBroken(true)} className={`${className} object-cover`} />
   );
 }

@@ -277,10 +277,10 @@ export default function ProductDetail({ p, related }: { p: Product; related: Pro
             </div>
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight lg:text-5xl">{p.name}</h1>
             <div className="flex items-baseline gap-2.5">
-              <p className="text-3xl font-extrabold tabular-nums lg:text-4xl">{money(p.price)}</p>
+              <p className="text-3xl font-extrabold lg:text-4xl">{money(p.price)}</p>
               {off > 0 && (
                 <>
-                  <p className="text-lg text-stone-400 line-through tabular-nums">{money(p.oldPrice!)}</p>
+                  <p className="text-lg text-stone-400 line-through">{money(p.oldPrice!)}</p>
                   <span className="rounded-md bg-oferta px-2 py-0.5 text-base font-bold text-stone-950">-{off}%</span>
                 </>
               )}
@@ -354,7 +354,7 @@ export default function ProductDetail({ p, related }: { p: Product; related: Pro
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-white/95 px-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95 sm:hidden">
         <div className="flex items-center gap-3">
           <div className="shrink-0">
-            <p className="text-lg font-extrabold leading-tight tabular-nums">{money(p.price)}</p>
+            <p className="text-lg font-extrabold leading-tight">{money(p.price)}</p>
           </div>
           {cta}
         </div>

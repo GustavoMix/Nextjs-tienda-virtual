@@ -22,3 +22,10 @@ export const STORE_INFO = [
 
 // Dirección pública de la tienda (se usa para poner el link del producto en el mensaje de WhatsApp)
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+
+// Pasos de "cómo comprar" que se ven en la portada
+export const STORE_STEPS = [
+  { title: "Elige", text: "Mira las fotos, el estado y el precio." },
+  { title: "Pide por WhatsApp", text: "El mensaje ya va escrito, solo envíalo." },
+  { title: "Recibe", text: "Envíos a todo Bolivia. Pagas en efectivo o QR." },
+];

@@ -13,7 +13,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label="Cambiar modo claro / oscuro"
       title="Modo claro / oscuro"
-      className="grid h-10 w-10 place-items-center rounded-full bg-stone-100 text-lg transition hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-stone-100 text-lg transition hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current dark:hidden" aria-hidden>
         <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />

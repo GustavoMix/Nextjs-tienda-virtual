@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Gabarito } from "next/font/google";
+import { Onest } from "next/font/google";
 import "./globals.css";
 
-const gabarito = Gabarito({
-  variable: "--font-gabarito",
+const onest = Onest({
+  variable: "--font-onest",
   subsets: ["latin"],
 });
 
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       suppressHydrationWarning
-      className={`dark ${gabarito.variable} h-full antialiased`}
+      className={`dark ${onest.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

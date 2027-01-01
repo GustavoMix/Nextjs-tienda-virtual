@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { discountOf, type Product } from "@/lib/products";
 import { money, productWhatsAppUrl } from "@/lib/whatsapp";
-import { STORE_HEADLINE, STORE_INFO } from "@/lib/config";
+import { STORE_HEADLINE, STORE_STEPS } from "@/lib/config";
 import { Photo, WaIcon } from "./ui";
 
 const SECONDS = 6;
@@ -34,14 +34,14 @@ function Offers({ products }: { products: Product[] }) {
       <div className="flex min-w-0 flex-col items-start justify-between gap-4 p-4 sm:p-7 2xl:p-10">
         <div className="min-w-0">
           {off > 0 && (
-            <p className="text-[4rem] font-black leading-[.85] tracking-tight tabular-nums sm:text-8xl 2xl:text-[8.5rem] min-[1900px]:text-[11rem]">
+            <p className="text-[3.4rem] font-black leading-[.85] tracking-[-.05em] sm:text-8xl 2xl:text-[8.5rem] min-[1900px]:text-[11rem]">
               -{off}%
             </p>
           )}
           <h2 className="mt-3 text-xl font-bold leading-tight sm:text-3xl 2xl:text-4xl">
             <Link href={`/producto/${p.id}`}>{p.name}</Link>
           </h2>
-          <p className="mt-1 text-2xl font-extrabold tabular-nums sm:text-3xl 2xl:text-4xl">
+          <p className="mt-1 text-2xl font-extrabold sm:text-3xl 2xl:text-4xl">
             {money(p.price)}
             {off > 0 && <s className="ml-2 text-base font-medium sm:text-xl">{money(p.oldPrice!)}</s>}
           </p>
@@ -70,6 +70,7 @@ function Offers({ products }: { products: Product[] }) {
       <Link href={`/producto/${p.id}`} aria-label={`Ver ${p.name}`} className="relative block">
         {products.map((x, n) => (
           <Photo
+            eager
             key={x.id}
             url={x.images[0]}
             alt=""
@@ -99,24 +100,25 @@ export default function Hero({
   const featured = (offers.length ? offers : products).slice(0, 4);
 
   return (
-    <section className={`${className} pb-7 pt-3 lg:pb-9`}>
-      {/* En computadora el título se ajusta solo para llenar el ancho, según cuántas letras tenga */}
-      <h1
-        style={{ "--fit": Math.max(STORE_HEADLINE.length, 18) * 0.443 } as CSSProperties}
-        className="text-balance text-[2.6rem] font-extrabold leading-none tracking-tight sm:text-6xl lg:whitespace-nowrap lg:text-[length:calc((100vw-6rem)/var(--fit))]"
-      >
+    <section className={`${className} grid grid-cols-1 gap-4 pb-8 pt-4 sm:gap-6 lg:gap-x-5 lg:gap-y-8 lg:pt-6 xl:grid-cols-2`}>
+      <h1 className="max-w-[16ch] text-balance text-[2.5rem] font-extrabold leading-[1.02] tracking-[-.035em] sm:text-6xl xl:self-center 2xl:text-7xl min-[1900px]:text-8xl">
         {STORE_HEADLINE}
       </h1>
-      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-stone-600 dark:text-stone-300 lg:mt-4 lg:gap-x-10 lg:text-xl">
-        {STORE_INFO.map((s) => (
-          <li key={s.title}>{s.short}</li>
+      <ol aria-label="Cómo comprar" className="order-last grid gap-4 pt-2 sm:grid-cols-3 sm:gap-5 xl:order-none xl:self-center xl:pt-0">
+        {STORE_STEPS.map((step, n) => (
+          <li key={step.title} className="flex gap-3 sm:flex-col">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-stone-900 font-bold text-white dark:bg-stone-100 dark:text-stone-950">{n + 1}</span>
+            <div>
+              <p className="text-base font-bold leading-tight lg:text-lg">{step.title}</p>
+              <p className="mt-1 text-pretty text-[15px] leading-snug text-stone-600 dark:text-stone-400">{step.text}</p>
+            </div>
+          </li>
         ))}
-      </ul>
+      </ol>
 
-      <div className={`mt-5 grid gap-4 lg:mt-6 lg:gap-5 ${top.length > 1 ? "xl:grid-cols-2" : ""}`}>
         {featured.length > 0 && <Offers products={featured} />}
         {top.length > 1 && (
-          <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:gap-5 xl:grid-cols-2">
+          <div className={`grid grid-cols-4 gap-2 sm:gap-4 lg:gap-5 xl:grid-cols-2 ${featured.length ? "" : "xl:col-span-2"}`}>
             {top.map(([name, items]) => (
               <button
                 key={name}
@@ -124,7 +126,7 @@ export default function Hero({
                 className="group flex min-w-0 flex-col rounded-2xl text-left xl:h-48 xl:flex-row-reverse xl:overflow-hidden xl:bg-white xl:dark:bg-stone-900 2xl:h-56 min-[1900px]:h-72"
               >
                 <span className="block aspect-square w-full overflow-hidden rounded-2xl xl:w-[56%] xl:shrink-0 xl:rounded-none xl:aspect-auto">
-                  <Photo url={items[0].images[0]} alt="" className="h-full w-full transition duration-300 group-hover:scale-105" />
+                  <Photo eager url={items[0].images[0]} alt="" className="h-full w-full transition duration-300 group-hover:scale-105" />
                 </span>
                 <span className="mt-2 min-w-0 flex-1 text-[13px] font-bold leading-tight sm:text-lg xl:mt-0 xl:flex xl:flex-col xl:justify-end xl:self-stretch xl:p-4 xl:text-xl 2xl:p-6 min-[1900px]:text-3xl">
                   {name}
@@ -136,7 +138,6 @@ export default function Hero({
             ))}
           </div>
         )}
-      </div>
     </section>
   );
 }

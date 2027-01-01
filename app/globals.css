@@ -4,29 +4,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-gabarito);
+  --font-sans: var(--font-onest);
 }
 
-/* Paleta de la tienda: los grises "stone" llevan un tinte azul noche.
+/* Paleta de la tienda: grafito neutro, para que el color lo pongan las fotos.
    Cambia estos valores y cambia toda la tienda (también el admin). */
 @theme {
-  --color-stone-50: #f3f3fb;
-  --color-stone-100: #e8e8f5;
-  --color-stone-200: #d6d6ea;
-  --color-stone-300: #bcbcd9;
-  --color-stone-400: #a3a3c9;
-  --color-stone-500: #62628a;
-  --color-stone-600: #4b4b73;
-  --color-stone-700: #3d3c70;
-  --color-stone-800: #302f5c;
-  --color-stone-900: #232248;
-  --color-stone-950: #191837;
+  --color-stone-50: #f6f6f5;
+  --color-stone-100: #ebebea;
+  --color-stone-200: #dededc;
+  --color-stone-300: #c6c6c4;
+  --color-stone-400: #a8a8a6;
+  --color-stone-500: #6a6a68;
+  --color-stone-600: #50504e;
+  --color-stone-700: #434342;
+  --color-stone-800: #363635;
+  --color-stone-900: #292928;
+  --color-stone-950: #1b1b1b;
   --color-lana: #ffc24b;
   --color-oferta: #ff6a4d;
 }
 
 :where(a, button):focus-visible {
-  outline: 3px solid var(--color-lana);
+  outline: 3px solid var(--color-oferta);
   outline-offset: 2px;
 }
 
@@ -44,5 +44,5 @@ html.dark {
 }
 
 body {
-  font-family: var(--font-gabarito), system-ui, sans-serif;
+  font-family: var(--font-onest), system-ui, sans-serif;
 }

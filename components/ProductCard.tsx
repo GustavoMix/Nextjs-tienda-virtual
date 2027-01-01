@@ -11,8 +11,8 @@ export default function ProductCard({ p }: { p: Product }) {
   const badge = "absolute left-2 top-2 rounded-lg px-2 py-0.5 text-sm font-bold sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-base";
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white dark:bg-stone-900">
-      <Link href={`/producto/${p.id}`} className="relative block overflow-hidden" aria-label={`Ver ${p.name}`}>
+    <article className="group flex min-w-0 flex-col ">
+      <Link href={`/producto/${p.id}`} className="relative block overflow-hidden rounded-2xl bg-stone-200 dark:bg-stone-900" aria-label={`Ver ${p.name}`}>
         <Photo
           url={p.images[0]}
           alt={p.name}
@@ -26,9 +26,9 @@ export default function ProductCard({ p }: { p: Product }) {
           <span className={`${badge} bg-oferta text-stone-950`}>-{off}%</span>
         ) : null}
       </Link>
-      <div className="flex flex-1 flex-col p-3 sm:p-4 xl:p-5">
+      <div className="flex flex-1 flex-col px-0.5 pb-4 pt-3 lg:pb-6 lg:pt-4">
         <Link href={`/producto/${p.id}`}>
-          <h2 className="line-clamp-2 text-base font-bold leading-tight sm:text-xl xl:text-2xl">
+          <h2 className="line-clamp-2 text-base font-semibold leading-tight tracking-tight sm:text-xl">
             {p.brand && <span className="text-stone-500 dark:text-stone-400">{p.brand} </span>}
             {p.name}
           </h2>
@@ -38,7 +38,7 @@ export default function ProductCard({ p }: { p: Product }) {
           </p>
         </Link>
         <div className="mt-auto flex flex-col gap-2.5 pt-3 xl:flex-row xl:items-end xl:justify-between">
-          <p className="whitespace-nowrap text-xl font-extrabold leading-none tabular-nums sm:text-2xl xl:text-3xl">
+          <p className="whitespace-nowrap text-xl font-extrabold leading-none sm:text-2xl xl:text-3xl">
             {money(p.price)}
             {off > 0 && (
               <s className="ml-1.5 text-[13px] font-medium text-stone-500 dark:text-stone-400 sm:text-base">{money(p.oldPrice!)}</s>
