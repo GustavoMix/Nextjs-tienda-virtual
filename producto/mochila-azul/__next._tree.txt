@@ -1,0 +1,6 @@
+:HL["/Nextjs-tienda-virtual/_next/static/chunks/3eg6jd0diui0o.css","style"]
+:HL["/Nextjs-tienda-virtual/_next/static/media/c50b0495a1ff0f08-s.p.2sla2yow9-9p_.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"id","t":"d","k":"mochila-azul","s":[]},"h":65632,"c":"$Q3"}]]
+1:[["children",{"s":"producto","h":131168,"c":"$Q2"}]]
+0:{"b":"zL88TPGn_-a3V8SSa1m2w","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
